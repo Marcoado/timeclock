@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Mouse e Teclado</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+
+        .config-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+        }
+
+        .config-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            font-weight: 500;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input[type="range"], input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="range"]:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .range-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .range-value {
+            background: #667eea;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #667eea;
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+
+        .start-btn {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .stop-btn {
+            background: linear-gradient(45deg, #f44336, #da190b);
+            color: white;
+        }
+
+        .stop-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(244, 67, 54, 0.4);
+        }
+
+        .status {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: 500;
+        }
+
+        .status.running {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.stopped {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .mouse-trail {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #667eea;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1000;
+            opacity: 0.7;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.7; }
+            50% { transform: scale(1.5); opacity: 0.3; }
+            100% { transform: scale(1); opacity: 0.7; }
+        }
+
+        .mouse-trail.active {
+            animation: pulse 0.5s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🖱️ Simulador de Mouse e Teclado</h1>
+        
+        <div class="config-section">
+            <h2>⚙️ Configurações do Mouse</h2>
+            
+            <div class="form-group">
+                <label for="clicksPerMinute">Cliques por Minuto:</label>
+                <div class="range-container">
+                    <input type="range" id="clicksPerMinute" min="1" max="300" value="60">
+                    <span class="range-value" id="clicksValue">60</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="mouseSpeed">Velocidade do Cursor:</label>
+                <div class="range-container">
+                    <input type="range" id="mouseSpeed" min="1" max="10" value="5">
+                    <span class="range-value" id="speedValue">5</span>
+                </div>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="randomMovement" checked>
+                <label for="randomMovement">Movimento Aleatório</label>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="showTrail" checked>
+                <label for="showTrail">Mostrar Rastro do Mouse</label>
+            </div>
+        </div>
+
+        <div class="config-section">
+            <h2>⌨️ Configurações do Teclado</h2>
+            
+            <div class="form-group">
+                <label for="typingSpeed">Velocidade de Digitação (WPM):</label>
+                <div class="range-container">
+                    <input type="range" id="typingSpeed" min="10" max="200" value="60">
+                    <span class="range-value" id="typingValue">60</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="textToType">Texto para Digitar:</label>
+                <input type="text" id="textToType" value="Olá! Este é um simulador de digitação automática." placeholder="Digite o texto que será digitado automaticamente">
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="randomText" checked>
+                <label for="randomText">Texto Aleatório</label>
+            </div>
+        </div>
+
+        <div class="control-buttons">
+            <button id="startBtn" class="start-btn">▶️ Iniciar</button>
+            <button id="stopBtn" class="stop-btn">⏹️ Parar</button>
+        </div>
+
+        <div id="status" class="status stopped">
+            Status: Parado
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
